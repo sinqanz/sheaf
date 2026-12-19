@@ -116,6 +116,7 @@ fn launch_files(state: tauri::State<Mutex<Opened>>) -> (Vec<String>, Option<Stri
         match a.as_str() {
             "--self-test" => { args.next(); }
             "--tool" => tool = args.next(),
+            "--theme" => { args.next(); }
             _ if a.starts_with('-') => {} // for example macOS's -psn_… when opened from Finder
             _ if Path::new(&a).is_file() => files.push(a),
             _ => {}
@@ -187,6 +188,21 @@ fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Mutex::new(Opened::default()))
+        .setup(|app| {
+            // `--theme light` or `--theme dark` overrides the system's appearance, for screenshots of both.
+            let args: Vec<String> = std::env::args().collect();
+            if let Some(i) = args.iter().position(|a| a == "--theme") {
+                let theme = match args.get(i + 1).map(String::as_str) {
+                    Some("light") => Some(tauri::Theme::Light),
+                    Some("dark") => Some(tauri::Theme::Dark),
+                    _ => None,
+                };
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.set_theme(theme);
+                }
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             pick_files,
             pick_save,
