@@ -6,7 +6,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::ipc::{InvokeBody, Request, Response};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
+#[cfg(target_os = "macos")]
+use tauri::Emitter;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
 fn to_strings(files: Option<Vec<FilePath>>) -> Vec<String> {

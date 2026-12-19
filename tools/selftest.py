@@ -13,6 +13,9 @@ import subprocess
 import sys
 import tempfile
 
+# Windows consoles often can't print characters like "→" in their old code page.
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 exe = sys.argv[1]
 folder = tempfile.mkdtemp(prefix="sheaf-selftest-")
 command = [exe, "--self-test", folder]
